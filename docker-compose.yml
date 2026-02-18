@@ -1,37 +1,12 @@
 services:
-  backend:
-    build:
-      context: .
-      dockerfile: Dockerfile.backend
-    image: grocery-shop-backend:latest
-    container_name: grocery-shop-api
-    ports:
-      - "5000:5000"
-    environment:
-      - PORT=5000
-      - NODE_ENV=production
-    volumes:
-      - grocery-db:/app/grocery.db
-    restart: unless-stopped
-    healthcheck:
-      test: ["CMD", "wget", "-qO-", "http://localhost:5000/api/health"]
-      interval: 30s
-      timeout: 3s
-      retries: 3
-      start_period: 10s
-
   frontend:
     build:
       context: .
-      dockerfile: Dockerfile.frontend
-      target: production
-    image: grocery-shop-frontend:latest
+      dockerfile: Dockerfile
+    image: bibekshrestha-react:latest
     container_name: grocery-shop-app
     ports:
-      - "3000:80"
-    depends_on:
-      backend:
-        condition: service_healthy
+      - "8080:80"
     restart: unless-stopped
     healthcheck:
       test: ["CMD", "wget", "-qO-", "http://localhost/"]
@@ -39,7 +14,3 @@ services:
       timeout: 3s
       retries: 3
       start_period: 10s
-
-volumes:
-  grocery-db:
-    driver: local

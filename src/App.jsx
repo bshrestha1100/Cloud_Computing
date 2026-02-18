@@ -36,7 +36,6 @@ function App() {
               <div className="badge">🚚 Free Delivery</div>
               <div className="badge">🌿 100% Fresh</div>
               <div className="badge">⚡ Same Day</div>
-              <div className="badge api-badge">⚙️ API Powered</div>
             </div>
           </div>
           <ProductGrid searchQuery={searchQuery} activeCategory={activeCategory} />
@@ -48,7 +47,7 @@ function App() {
         />
         <OrderHistory isOpen={ordersOpen} onClose={() => setOrdersOpen(false)} />
         <footer className="footer">
-          <p>© 2026 FreshMart · Premium Groceries · Powered by Node.js + SQLite · Made with ❤️</p>
+          <p>© 2026 FreshMart · Premium Groceries · React Powered · Made with ❤️</p>
         </footer>
       </div>
     </CartProvider>

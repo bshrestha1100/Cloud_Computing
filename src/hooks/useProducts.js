@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
-import client from '../api/client';
+import { products as localProducts } from '../data/products';
 
 export const useProducts = () => {
     const [products, setProducts] = useState([]);
@@ -10,14 +10,26 @@ export const useProducts = () => {
         setLoading(true);
         setError(null);
         try {
-            const params = new URLSearchParams();
-            if (filters.category && filters.category !== 'all') params.set('category', filters.category);
-            if (filters.search) params.set('search', filters.search);
+            // Simulate network delay
+            await new Promise(resolve => setTimeout(resolve, 300));
+            
+            let filtered = [...localProducts];
+            
+            if (filters.category && filters.category !== 'all') {
+                filtered = filtered.filter(p => p.category === filters.category);
+            }
+            
+            if (filters.search) {
+                const query = filters.search.toLowerCase();
+                filtered = filtered.filter(p => 
+                    p.name.toLowerCase().includes(query) || 
+                    p.category.toLowerCase().includes(query)
+                );
+            }
 
-            const res = await client.get(`/products?${params.toString()}`);
-            setProducts(res.data);
+            setProducts(filtered);
         } catch (err) {
-            setError(err.message);
+            setError('Failed to load products');
         } finally {
             setLoading(false);
         }

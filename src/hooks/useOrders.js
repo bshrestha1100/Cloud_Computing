@@ -1,19 +1,18 @@
 import { useState, useCallback } from 'react';
-import client from '../api/client';
 
 export const useOrders = () => {
-    const [orders, setOrders] = useState([]);
+    const [orders, setOrders] = useState(() => {
+        const saved = localStorage.getItem('grocery_orders');
+        return saved ? JSON.parse(saved) : [];
+    });
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState(null);
 
     const fetchOrders = useCallback(async () => {
         setLoading(true);
-        setError(null);
         try {
-            const res = await client.get('/orders');
-            setOrders(res.data);
-        } catch (err) {
-            setError(err.message);
+            const saved = localStorage.getItem('grocery_orders');
+            setOrders(saved ? JSON.parse(saved) : []);
         } finally {
             setLoading(false);
         }
@@ -23,16 +22,27 @@ export const useOrders = () => {
         setLoading(true);
         setError(null);
         try {
-            const res = await client.post('/orders');
-            await fetchOrders();
-            return res;
+            // In a real app, we'd get the actual cart items here
+            // For this mock, we just create a dummy order
+            const newOrder = {
+                id: Date.now(),
+                date: new Date().toISOString(),
+                status: 'Completed',
+                total: 25.00 // Mock total
+            };
+
+            const updatedOrders = [newOrder, ...orders];
+            setOrders(updatedOrders);
+            localStorage.setItem('grocery_orders', JSON.stringify(updatedOrders));
+
+            return { success: true };
         } catch (err) {
-            setError(err.message);
+            setError('Failed to place order');
             throw err;
         } finally {
             setLoading(false);
         }
-    }, [fetchOrders]);
+    }, [orders]);
 
     return { orders, loading, error, fetchOrders, placeOrder };
 };
